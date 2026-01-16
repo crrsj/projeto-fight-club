@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Aracaju Fight Club</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+            --accent-red: #b22222;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        h1, h2, .navbar-brand, .modal-title {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Destaques solicitados */
+        .highlight-gold { color: var(--primary-gold); font-weight: bold; }
+        .payment-info { font-size: 0.85rem; color: #aaa; font-style: italic; }
+        
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, #000 0%, #1a1a1a 100%);
+            border-bottom: 2px solid var(--primary-gold);
+            padding: 1rem 0;
+        }
+
+        /* Tabela Estilizada */
+        .main-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid #222;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .table { --bs-table-bg: transparent; color: #fff; vertical-align: middle; }
+        .table thead { border-bottom: 2px solid var(--primary-gold); }
+        .table th { font-family: 'Oswald'; color: var(--primary-gold); letter-spacing: 1px; }
+
+        /* Badge Custom */
+        .badge-modality {
+            background: var(--accent-red);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        /* Formulários no Modal */
+        .modal-content { background-color: #1a1a1a; border: 1px solid var(--primary-gold); }
+        .form-label { color: var(--primary-gold); font-size: 0.9rem; margin-bottom: 3px; }
+        .form-control, .form-select {
+            background-color: #000;
+            border: 1px solid #333;
+            color: #fff;
+        }
+        .form-control:focus, .form-select:focus {
+            background-color: #050505;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+            color: #fff;
+        }
+
+        .btn-fight {
+            background: var(--primary-gold);
+            color: #000;
+            font-weight: 700;
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-fight:hover { background: #fff; transform: scale(1.05); }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 3rem; color: #555; }
+
+        /* Badges de Status - Destaque Estilo Luta */
+       .badge-status {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-family: 'Oswald', sans-serif;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        display: inline-block;
+       }
+
+      /* Verde Neon para Matriculado */
+     .status-matriculado {
+      background-color: rgba(0, 255, 13, 0.1);
+       color: #00ff0d;
+       border: 1px solid #00ff0d;
+       box-shadow: 0 0 10px rgba(0, 255, 13, 0.2);
+      }
+
+      /* Laranja/Vermelho para Pendente */
+    .status-pendente {
+    background-color: rgba(255, 69, 0, 0.1);
+    color: #ff4500;
+    border: 1px solid #ff4500;
+    box-shadow: 0 0 10px rgba(255, 69, 0, 0.2);
+    }
+
+    /* Destaque para a Coluna de Pagamento */
+     .highlight-gold {
+      color: var(--primary-gold);
+      font-weight: 800;
+      font-size: 1.1rem;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+     }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark mb-5">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="https://cdn-icons-png.flaticon.com/512/813/813455.png" alt="Logo" width="40" class="me-3" style="filter: invert(1);">
+                ARACAJU FIGHT CLUB
+            </a>
+            <button class="btn btn-fight" data-bs-toggle="modal" data-bs-target="#modalMatricula">
+                <i class="bi bi-plus-lg me-2"></i>NOVA MATRÍCULA
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-grid-3x3-gap me-2"></i>Painel de Alunos</h2>
+                <div class="input-group" style="width: 300px;">
+                    <input type="text"  id="inputBuscaCPF" class="form-control" placeholder="Buscar por CPF...">
+                    <button class="btn btn-outline-warning"  onclick="buscarPorCpf()"><i class="bi bi-search"></i></button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ALUNO</th>
+                            <th>MODALIDADE</th>
+                            <th>STATUS MATRÍCULA</th>
+                            <th>PAGAMENTO & EXTRAS</th>
+                            <th>AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaCorpo">
+                        <tr id="linhaVazia">
+                            <td colspan="5" class="empty-state">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Nenhum aluno cadastrado no sistema.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+     <section id="sessaoGestaoRapida" class="py-4"></section>
+        </div> <hr class="border-secondary my-5"> 
+        <div class="container">
+        <div class="row mb-4">
+            <div class="col">
+                <h3 class="text-warning">
+                    <i class="bi bi-lightning-charge-fill me-2"></i>Gestão Rápida de Alunos
+                </h3>
+                <p class="text-white-50">Edite matrículas e modalidades sem sair da página principal.</p>
+            </div>
+        </div>
+
+        <div id="containerCardsGestao" class="row g-4">
+         </div>
+       </div>
+   </section>
+
+       <hr class="border-secondary my-5">
+
+     <div class="main-card mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person-workspace me-2"></i>Instrutores</h2>
+        <button class="btn btn-fight" data-bs-toggle="modal" data-bs-target="#modalProfessor">
+            <i class="bi bi-person-plus-fill me-1"></i>NOVO PROFESSOR
+        </button>
+      </div>
+       <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>PROFESSOR</th>
+                    <th>CONTATO</th>
+                    <th>ESPECIALIDADE</th>
+                    <th>AÇÕES</th>
+                </tr>
+              </thead>
+               <tbody id="tabelaProfessores">
+                </tbody>
+           </table>
+      </div>
+   </div>
+  </div>
+    </div>
+
+    <div class="modal fade" id="modalMatricula" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title highlight-gold">FICHA DE INSCRIÇÃO - AFC</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formGeral">
+                        <div class="row">
+                            <div class="col-md-6 border-end border-secondary">
+                                <h6 class="mb-3 text-white-50 text-uppercase">Dados Pessoais</h6>
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label">Nome Completo</label>
+                                        <input type="text" class="form-control" name="nome" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">CPF</label>
+                                        <input type="text" class="form-control" name="cpf" placeholder="000.000.000-00">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Data Nascimento</label>
+                                        <input type="date" class="form-control" name="dataNascimento">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Telefone</label>
+                                        <input type="text" class="form-control" name="telefone">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">E-mail</label>
+                                        <input type="email" class="form-control" name="email">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Tipo de Modalidade</label>
+                                        <select class="form-select" name="tipoModalidade">
+                                            <option value="JIUJITSU">JIU-JITSU</option>
+                                            <option value="MUAY_THAY">MUAY THAI</option>
+                                            <option value="MMA">MMA</option>
+                                            <option value="KARATE">KARATE</option>
+                                            <option value="JUDO">JUDO</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6 class="mb-3 text-white-50 text-uppercase">Plano e Financeiro</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tipo de Pagamento</label>
+                                        <select class="form-select" name="tipoPagamento">
+                                            <option value="MENSAL">MENSAL</option>
+                                            <option value="SEMESTRAL">SEMESTRAL</option>
+                                            <option value="ANUAL">ANUAL</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Meio de Pagamento</label>
+                                        <select class="form-select" name="meioPagamento">
+                                            <option value="PIX">PIX</option>
+                                            <option value="CARTAO">CARTÃO</option>
+                                            <option value="DINHEIRO">DINHEIRO</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Valor da Parcela</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-dark border-secondary text-white">R$</span>
+                                            <input type="number" step="0.01" class="form-control" name="valor">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Status Inicial</label>
+                                        <select class="form-select" name="status">
+                                            <option value="MATRICULADO">MATRICULADO</option>
+                                            <option value="PENDENTE">PENDENTE</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Demais Pagamentos (Equipamentos/Taxas)</label>
+                                        <input type="text" class="form-control" name="demaisPagamentos" placeholder="Ex: Kimono R$ 250,00">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Observações Médicas/Gerais</label>
+                                        <textarea class="form-control" name="obs" rows="2"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">FECHAR</button>
+                    <button type="submit" form="formGeral" class="btn btn-fight px-5">CONFIRMAR MATRÍCULA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalDetalhesAluno" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title highlight-gold">
+                    <i class="bi bi-person-badge me-2"></i>FICHA DO ALUNO
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row">
+                    <div class="col-md-6 border-end border-secondary pe-4">
+                        <h6 class="text-white-50 text-uppercase mb-3">Dados Pessoais</h6>
+                        <p class="mb-2"><strong class="highlight-gold">Nome:</strong> <span id="detalhesNome"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">CPF:</strong> <span id="detalhesCpf"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Nascimento:</strong> <span id="detalhesDataNascimento"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Telefone:</strong> <span id="detalhesTelefone"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">E-mail:</strong> <span id="detalhesEmail"></span></p>
+                        <hr class="border-secondary my-3">
+                        <h6 class="text-white-50 text-uppercase mb-3">Modalidade</h6>
+                        <p class="mb-2"><strong class="highlight-gold">Tipo:</strong> <span id="detalhesTipoModalidade" class="badge-modality"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Professores:</strong> <span id="detalhesProfessores"></span></p>
+                    </div>
+
+                    <div class="col-md-6 ps-4">
+                        <h6 class="text-white-50 text-uppercase mb-3">Dados da Matrícula</h6>
+                        <p class="mb-2"><strong class="highlight-gold">Matrícula em:</strong> <span id="detalhesDataMatricula"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Status:</strong> <span id="detalhesStatusMatricula" class="badge-status"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Plano:</strong> <span id="detalhesTipoPagamento"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Valor:</strong> <span id="detalhesValor"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Meio Pagamento:</strong> <span id="detalhesMeioPagamento"></span></p>
+                        <hr class="border-secondary my-3">
+                        <h6 class="text-white-50 text-uppercase mb-3">Detalhes Adicionais</h6>
+                        <p class="mb-2"><strong class="highlight-gold">Outros Pagamentos:</strong> <span id="detalhesDemaisPagamentos"></span></p>
+                        <p class="mb-2"><strong class="highlight-gold">Observações:</strong> <span id="detalhesObs"></span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">FECHAR</button>
+            </div>
+        </div>
+      </div>
+   </div>
+
+   <div class="modal fade" id="modalDetalhesProfessor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title highlight-gold">
+                    <i class="bi bi-person-workspace me-2"></i>PERFIL DO INSTRUTOR
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-circle display-1 text-secondary"></i>
+                    <h3 id="detProfNome" class="text-white mt-2 mb-0">---</h3>
+                    <span id="detProfEspecialidade" class="badge-modality">---</span>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-12 bg-dark p-3 rounded border border-secondary">
+                        <h6 class="text-white-50 small text-uppercase">Informações de Contato</h6>
+                        <p class="mb-1"><i class="bi bi-telephone text-warning me-2"></i><span id="detProfTelefone"></span></p>
+                        <p class="mb-0"><i class="bi bi-envelope text-warning me-2"></i><span id="detProfEmail"></span></p>
+                    </div>
+                    <div class="col-12 bg-dark p-3 rounded border border-secondary">
+                       <h6 class="text-white-50 small text-uppercase mb-3 border-bottom border-secondary pb-1">
+                        Modalidade Ministrada
+                      </h6>
+                     <p class="mb-0">
+                    <i class="bi bi-fire text-warning me-2"></i>
+                    <span id="detProfModalidadeNome" class="text-white fw-bold" style="letter-spacing: 1px;">---</span>
+                   </p>
+                 </div>
+                  
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">FECHAR</button>
+            </div>
+        </div>
+      </div>
+   </div>
+
+     <div class="modal fade" id="modalProfessor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title highlight-gold">CADASTRAR MESTRE / INSTRUTOR</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formProfessor">
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Instrutor</label>
+                        <input type="text" class="form-control" name="nomeProf" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Telefone</label>
+                        <input type="text" class="form-control" name="telProf">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-mail</label>
+                        <input type="email" class="form-control" name="emailProf">
+                    </div>
+                   <div class="mb-3">
+                      <label class="form-label">Modalidade / Aluno Vinculado</label>
+                       <select class="form-select" name="modalidadeId" id="selectModalidadesProf" required>
+                      <option value="">Carregando modalidades...</option>
+                   </select>
+                       <div class="small text-muted mt-1">O professor será vinculado a uma instância de modalidade existente.</div>
+                   </div>
+                </form>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="submit" form="formProfessor" class="btn btn-fight">SALVAR ISTRUTOR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="modalEditarAluno" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-warning">
+                <h5 class="modal-title text-warning">
+                    <i class="bi bi-pencil-square me-2"></i>EDITAR DADOS DO ALUNO
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditarAluno">
+                    <input type="hidden" id="editAlunoId">
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Nome Completo</label>
+                        <input type="text" class="form-control bg-dark text-white border-secondary" id="editAlunoNome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">E-mail</label>
+                        <input type="email" class="form-control bg-dark text-white border-secondary" id="editAlunoEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Telefone</label>
+                        <input type="text" class="form-control bg-dark text-white border-secondary" id="editAlunoTelefone">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Data de Nascimento</label>
+                        <input type="date" class="form-control bg-dark text-white border-secondary" id="editAlunoDataNasc">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="button" class="btn btn-warning" onclick="atualizarAluno()">SALVAR ALTERAÇÕES</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEditarProfessor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-warning">
+                <h5 class="modal-title text-warning">
+                    <i class="bi bi-pencil-square me-2"></i>EDITAR DADOS DO INSTRUTOR
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="formEditarProfessor">
+                    <input type="hidden" id="editProfId">
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Nome do Mestre</label>
+                        <input type="text" class="form-control bg-dark text-white border-secondary" id="editProfNome" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">E-mail Profissional</label>
+                        <input type="email" class="form-control bg-dark text-white border-secondary" id="editProfEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-white-50">Telefone / WhatsApp</label>
+                        <input type="text" class="form-control bg-dark text-white border-secondary" id="editProfTelefone">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">CANCELAR</button>
+                <button type="button" class="btn btn-warning" onclick="atualizarProfessor()">SALVAR ALTERAÇÕES</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="modalEditarMatricula" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-success">
+                <h5 class="modal-title text-success"><i class="bi bi-cash-stack me-2"></i>GESTÃO DE MATRÍCULA</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editMatriculaId">
+                <div class="mb-3">
+                    <label class="form-label">Valor da Mensalidade (R$)</label>
+                    <input type="number" step="0.01" id="editMatriculaValor" class="form-control bg-dark text-white border-secondary">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Status do Aluno</label>
+                    <select id="editMatriculaStatus" class="form-select bg-dark text-white border-secondary">
+                        <option value="MATRICULADO">MATRICULADO</option>
+                        <option value="PENDENTE">PENDENTE</option>
+                        
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-success" onclick="salvarEdicaoMatricula()">SALVAR FINANCEIRO</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalTrocarModalidade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white border-info">
+            <div class="modal-header border-info">
+                <h5 class="modal-title text-info"><i class="bi bi-arrow-left-right me-2"></i>Alterar Modalidade</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="trocaModalidadeAlunoId">
+                
+                <div class="mb-3">
+                    <label class="form-label text-white-50">Selecione a nova modalidade:</label>
+                    <select id="selectNovaModalidade" class="form-select bg-black text-white border-secondary">
+                        <option value="">Carregando modalidades...</option>
+                        </select>
+                </div>
+                
+                <div class="alert alert-warning py-2 small">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Esta ação atualizará o vínculo do aluno com a arte marcial selecionada.
+                </div>
+            </div>
+            <div class="modal-footer border-info">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-info" onclick="confirmarTrocaModalidade()">Salvar Alteração</button>
+            </div>
+        </div>
+    </div>
+</div>
+     
+   
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
